@@ -13,8 +13,13 @@ Changelog started at 13-5-2026
 - [x] Dark mode support
 - [x] SCRAM upgrade (for in the shop)
 - [x] Add keyboard control
-- [ ] Add infrastructure upgrades (higher secure temperatures)<br>
+- [x] Add infrastructure upgrades (higher secure temperatures)<br>
 If you have any ideas, post them as an issue!
+
+## [BETA] Structure update (December 16th 2026): update
+- Added beta.html
+- Added structure updates (higher safe temperature, pressure and turbine temperature) to beta.html
+- Note that this update still is beta, so you might find bugs. If you do so, please report them as an issue.
 
 ## Save files and temp unit choise (November 23th 2026): small change
 - Added temperature unit choise menu in the settings.
