@@ -255,7 +255,7 @@
 
             #shopTuto {
                 position: absolute;
-                top: 1340px;
+                top: 1375px;
                 left: 450px;
                 background-color: #070090;
                 border-radius: 10px;
@@ -266,7 +266,7 @@
 
             #manualTuto {
                 position: absolute;
-                top: 1375px;
+                top: 1600px;
                 left: 450px;
                 background-color: #070090;
                 border-radius: 10px;
@@ -399,8 +399,9 @@
                 <button id="activateEPRSB2" onclick="activateEPRS()" disabled>EPRS 1</button>
             </div>
         </fieldset>
+
         <div id="rodsTuto" style="display: none;">
-            <p>This is the lever for control of the rods. The further you raise them, the more the temperature and pressure will rise. <br> If there are full down, the temperature will be stable and the pressure will be falling, due to natural pressure loss. <br> If the temperature exceeds 2000 degrees or if the pressure exceeds 250 bar, there is a meltdown. The game will restart then. <br> Your progress (generated power, coins, upgrades) will be lost.</p><br>
+            <p>This is the lever for control of the rods. The further you raise them, the more the temperature and pressure will rise. <br> If there are full down, the temperature will be stable and the pressure will be falling, due to natural pressure loss. <br> If the temperature exceeds 2000°C or if the pressure exceeds 250 bar, there is a meltdown. The game will restart then. <br> That are the default temperatures, you can upgrade them in <br> the shop and you can view the max values under the shop. <br> Your progress (generated power, coins, upgrades) will be lost.</p><br>
             <input type="button" value="OK" class="tutoOK" onclick="hideRodsTuto()">
         </div>
 
@@ -464,11 +465,21 @@
             <legend>Shop</legend>
             <input type="button" value="Buy Emergency Cooling System (level 1) for 200 coins" id="buyECSB" onclick="buyECS()"><br>
             <input type="button" value="Buy Emergency Pressure Relieve System (level 1) for 200 coins" id="buyEPRSB" onclick="buyEPRS()"><br>
-            <input type="button" value="Buy SCRAM for 1000 coins" id="buySCRAMB" onclick="buySCRAM()">
+            <input type="button" value="Buy SCRAM for 1000 coins" id="buySCRAMB" onclick="buySCRAM()"><br>
+            <input type="button" value="Upgrade max safe temperature" id="upgradeMaxSafeTempB" onclick="upgradeMaxSafeTemp()"><br>
+            <input type="button" value="Upgrade max safe pressure" id="upgradeMaxSafePresB" onclick="upgradeMaxSafePres()"><br>
+            <input type="button" value="Upgrade max safe turbine temperature" id="upgradeMaxSafeTurbB" onclick="upgradeMaxSafeTurb()"><br>
+        </fieldset>
+
+        <fieldset>
+            <legend>Max temperature and pressure</legend>
+            <label for="maxTempGauge">Max reactor temperature:&nbsp;</label><p id="maxTempGauge"></p><br>
+            <label for="maxPresGauge">Max reactor pressure:&nbsp;</label><p id="maxPresGauge"></p><br>
+            <label for="maxTurbGauge">Max turbine temperature:&nbsp;</label><p id="maxTurbGauge"></p>
         </fieldset>
 
         <div id="shopTuto" style="display: none;">
-            <p>This is the shop, here you can spend your money to buy backup systems.</p><br>
+            <p>This is the shop, here you can spend your money to buy backup systems and structure upgrades, that allow higher temperatures and pressure.</p><br>
             <input type="button" value="OK" class="tutoOK" onclick="hideShopTuto()">
         </div>
 
@@ -552,6 +563,13 @@
             const buyECSB = document.getElementById("buyECSB");
             const buyEPRSB = document.getElementById("buyEPRSB");
             const buySCRAMB = document.getElementById("buySCRAMB");
+            const upgradeMaxSafeTempB = document.getElementById("upgradeMaxSafeTempB");
+            const upgradeMaxSafePresB = document.getElementById("upgradeMaxSafePresB");
+            const upgradeMaxSafeTurbB = document.getElementById("upgradeMaxSafeTurbB");
+
+            const maxTempGauge = document.getElementById("maxTempGauge");
+            const maxPresGauge = document.getElementById("maxPresGauge");
+            const maxTurbGauge = document.getElementById("maxTurbGauge");
 
             const ECSCooldown = document.getElementById("ECSCooldown");
             const EPRSCooldown = document.getElementById("EPRSCooldown");
@@ -659,6 +677,25 @@
                 ",":".",
             }
 
+            // [total_increase, price]
+            const maxSafeTempIncreases = [
+                [0, 0],
+                [500, 2000],
+                [1000, 5000]
+            ]
+
+            const maxSafePresIncreases = [
+                [0, 0],
+                [50, 2000],
+                [100, 5000]
+            ]
+
+            const maxSafeTurbIncreases = [
+                [0, 0],
+                [50, 2000],
+                [100, 5000]
+            ]
+
             let mainloopID
             let autoSaveID
             let ECSCooldownID
@@ -695,6 +732,7 @@
                 SCRAMBought: false,
                 maxSafeTempIncrease: 0,
                 maxSafePresIncrease: 0,
+                maxSafeTurbIncrease: 0,
                 alarmStarted: false,
                 tutorialFinished: false,
                 tempUnit: "celsius",
@@ -789,7 +827,7 @@
                 settingsTuto.style.display = "none";
 
                 errorPanelTuto.style.display = "inline-block";
-                errorPanelTuto.scrollIntoView();
+                window.scrollTo(0, 500)
             }
 
             function hideErrorPanelTuto() {
@@ -802,6 +840,7 @@
                 backupTuto.style.display = "none";
 
                 SCRAMTuto.style.display = "inline-block";
+                window.scrollTo(0, 1000)
             }
 
             function hideSCRAMTuto() {
@@ -1234,6 +1273,95 @@
                 render()
             }
 
+            function upgradeMaxSafeTemp() {
+                for (let i = 0; i < maxSafeTempIncreases.length - 1; i++) {
+                    if (maxSafeTempIncreases[i][0] == data.maxSafeTempIncrease) {
+                        if (data.coins >= maxSafeTempIncreases[i + 1][1]) {
+                            data.maxSafeTempIncrease = maxSafeTempIncreases[i + 1][0]
+                            data.coins -= maxSafeTempIncreases[i + 1][1]
+                            break
+                        }
+                    }
+                }
+
+                if (data.maxSafeTempIncrease == maxSafeTempIncreases.at(-1)[0]) {
+                    upgradeMaxSafeTempB.setAttribute("disabled", "disabled")
+                }
+
+                for (let i = 0; i < maxSafeTempIncreases.length - 1; i++) {
+                    if (maxSafeTempIncreases[i][0] == data.maxSafeTempIncrease) {
+                        if (data.tempUnit == "fahrenheit") {
+                            upgradeMaxSafeTempB.value = `Upgrade max safe temperature increase to ${(maxSafeTempIncreases[i + 1][0] * 9 / 5)}°F for ${maxSafeTempIncreases[i + 1][1]} coins`
+                            maxTempGauge.textContent = `${Math.round((maxSafeTempIncreases[i][0] + 2000) * 9 / 5 + 32)}°F`
+                        } else if (data.temUnit == "kelvin") {
+                            upgradeMaxSafeTempB.value = `Upgrade max safe temperature increase to ${Math.round(maxSafeTempIncreases[i + 1][0])}K for ${maxSafeTempIncreases[i + 1][1]} coins`
+                            maxTempGauge.textContent = `${Math.round((maxSafeTempIncreases[i][0] + 2273.15))}K`
+                        } else {
+                            upgradeMaxSafeTempB.value = `Upgrade max safe temperature increase to ${Math.round(maxSafeTempIncreases[i + 1][0])}°C for ${maxSafeTempIncreases[i + 1][1]} coins`
+                            maxTempGauge.textContent = `${maxSafeTempIncreases[i][0] + 2000}°C`
+                        }
+                    }
+                }
+      
+                save()
+            }
+
+            function upgradeMaxSafePres() {
+                for (let i = 0; i < maxSafePresIncreases.length - 1; i++) {
+                    if (maxSafePresIncreases[i][0] == data.maxSafePresIncrease) {
+                        if (data.coins >= maxSafePresIncreases[i + 1][1]) {
+                            data.maxSafePresIncrease = maxSafePresIncreases[i + 1][0]
+                            data.coins -= maxSafePresIncreases[i + 1][1]
+                            break
+                        }
+                    }
+                }
+
+                if (data.maxSafePresIncrease == maxSafePresIncreases.at(-1)[0]) {
+                    upgradeMaxSafePresB.setAttribute("disabled", "disabled")
+                }
+
+                for (let i = 0; i < maxSafePresIncreases.length - 1; i++) {
+                    if (maxSafePresIncreases[i][0] == data.maxSafePresIncrease) {
+                        upgradeMaxSafePresB.value = `Upgrade max safe pressure increase to ${maxSafePresIncreases[i + 1][0]} bar for ${maxSafePresIncreases[i + 1][1]} coins`
+                        maxPresGauge.textContent = `${maxSafePresIncreases[i][0] + 250} bar`
+                    }
+                }
+                save()
+            }
+
+            function upgradeMaxSafeTurb() {
+                for (let i = 0; i < maxSafeTurbIncreases.length - 1; i++) {
+                    if (maxSafeTurbIncreases[i][0] == data.maxSafeTurbIncrease) {
+                        if (data.coins >= maxSafeTurbIncreases[i + 1][1]) {
+                            data.maxSafeTurbIncrease = maxSafeTurbIncreases[i + 1][0]
+                            data.coins -= maxSafeTurbIncreases[i + 1][1]
+                            break
+                        }
+                    }
+                }
+
+                if (data.maxSafeTurbIncrease == maxSafeTurbIncreases.at(-1)[0]) {
+                    upgradeMaxSafeTurbB.setAttribute("disabled", "disabled")
+                }
+
+                for (let i = 0; i < maxSafeTurbIncreases.length - 1; i++) {
+                    if (maxSafeTurbIncreases[i][0] == data.maxSafeTurbIncrease) {
+                        if (data.tempUnit == "fahrenheit") {
+                            upgradeMaxSafeTurbB.value = `Upgrade max safe turbine temperature increase to ${(maxSafeTurbIncreases[i + 1][0] * 9 / 5)}°F for ${maxSafeTurbIncreases[i + 1][1]} coins`
+                            maxTurbGauge.textContent = `${Math.round((maxSafeTurbIncreases[i][0] + 500) * 9 / 5 + 32)}°F`
+                        } else if (data.temUnit == "kelvin") {
+                            upgradeMaxSafeTurbB.value = `Upgrade max safe turbine temperature increase to ${Math.round(maxSafeTurbIncreases[i + 1][0])}K for ${maxSafeTurbIncreases[i + 1][1]} coins`
+                            maxTurbGauge.textContent = `${Math.round((maxSafeTurbIncreases[i][0] + 773.15))}K`
+                        } else {
+                            upgradeMaxSafeTurbB.value = `Upgrade max safe turbine temperature increase to ${Math.round(maxSafeTurbIncreases[i + 1][0])}°C for ${maxSafeTurbIncreases[i + 1][1]} coins`
+                            maxTurbGauge.textContent = `${maxSafeTurbIncreases[i][0] + 500}°C`
+                        }
+                    }
+                }
+                save()
+            }
+
             function tempUnitChanged() {
                 data.tempUnit = tempUnitI.value
             }
@@ -1308,7 +1436,7 @@
                         console.log(`Time difference: ${timeDifference}`);
                         
                         if (timeDifference <= 900_000) {        // 15 minutes
-                            data = decoded.savedData
+                            data = JSON.parse(decodedFileContent.savedData)
                             save()
                             importingResult.textContent = "Successfully imported save file."
                             console.log("Successfully imported save file.");
@@ -1333,7 +1461,7 @@
 
                 let dummyTemperature = data.temperature
                 dummyTemperature -= data.turbines * 0.65
-                if (data.turbineTemperature < 500) {
+                if (data.turbineTemperature < (500 + data.maxSafeTurbIncrease)) {
                     if (dummyTemperature >= 20) {
                         if (data.turbines >= 30) {
                             data.turbineTemperature += data.turbines * 0.05
@@ -1358,6 +1486,8 @@
                         data.temperature = 20
                         data.generation = 0
                     }
+                } else {
+                    data.generation = 0
                 }
 
                 if (data.turbines < 10) {
@@ -1378,6 +1508,36 @@
                 data.pressure = Math.round(data.pressure * 10) / 10
 
                 // Update buttons
+                for (let i = 0; i < maxSafeTempIncreases.length - 1; i++) {
+                    if (maxSafeTempIncreases[i + 1][0] == data.maxSafeTempIncrease) {
+                        if (data.coins >= maxSafeTempIncreases[i + 1][1]) {
+                            upgradeMaxSafeTempB.className = "pointer"
+                        } else {
+                            upgradeMaxSafeTempB.className = "notAllowed"
+                        }
+                    }
+                }
+
+                for (let i = 0; i < maxSafePresIncreases.length - 1; i++) {
+                    if (maxSafePresIncreases[i + 1][0] == data.maxSafePresIncrease) {
+                        if (data.coins >= maxSafePresIncreases[i + 1][1]) {
+                            upgradeMaxSafePresB.className = "pointer"
+                        } else {
+                            upgradeMaxSafePresB.className = "notAllowed"
+                        }
+                    }
+                }
+
+                for (let i = 0; i < maxSafeTurbIncreases.length - 1; i++) {
+                    if (maxSafeTurbIncreases[i + 1][0] == data.maxSafeTurbIncrease) {
+                        if (data.coins >= maxSafeTurbIncreases[i + 1][1]) {
+                            upgradeMaxSafeTurbB.className = "pointer"
+                        } else {
+                            upgradeMaxSafeTurbB.className = "notAllowed"
+                        }
+                    }
+                }
+                
                 if (data.coins >= 500 && !data.ECS3Bought) {
                     buyECSB.className = "pointer"
                 } else if (data.coins >= 300 && !data.ECS2Bought) {
@@ -1408,15 +1568,15 @@
                 let meltdownTemperature
                 let meltdownPressure
 
-                if (data.temperature >= 1500) {
+                if (data.temperature >= (1500 + data.maxSafeTempIncrease)) {
                     overheat.className = "error"
                     criticalOverheat.className = "error"
                     meltdownTemperature = true
-                } else if (data.temperature >= 1300) {
+                } else if (data.temperature >= (1300 + data.maxSafeTempIncrease)) {
                     overheat.className = "error"
                     criticalOverheat.className = "error"
                     meltdownTemperature = false
-                } else if (data.temperature >= 1000) {
+                } else if (data.temperature >= (1000 + data.maxSafeTempIncrease)) {
                     overheat.className = "error"
                     criticalOverPressure.className = "noError"
                     meltdownTemperature = false
@@ -1426,15 +1586,15 @@
                     meltdownTemperature = false
                 }
                 
-                if (data.pressure >= 200) {
+                if (data.pressure >= (200 + data.maxSafePresIncrease)) {
                     overPressure.className = "error"
                     criticalOverPressure.className = "error"
                     meltdownPressure = true
-                } else if (data.pressure >= 175) {
+                } else if (data.pressure >= (175 + data.maxSafePresIncrease)) {
                     overPressure.className = "error"
                     criticalOverPressure.className = "error"
                     meltdownPressure = false
-                } else if (data.pressure >= 150) {
+                } else if (data.pressure >= (150 + data.maxSafePresIncrease)) {
                     overPressure.className = "error"
                     criticalOverPressure.className = "noError"
                     meltdownPressure = false
@@ -1444,15 +1604,15 @@
                     meltdownPressure = false
                 }
 
-                if (data.turbineTemperature >= 500) {
+                if (data.turbineTemperature >= (500 + data.maxSafeTurbIncrease)) {
                     turbineOverheat.className = "error"
                     turbineCritical.className = "error"
                     turbineNotFunctional.className = "error"
-                } else if (data.turbineTemperature >= 450) {
+                } else if (data.turbineTemperature >= (450 + data.maxSafeTurbIncrease)) {
                     turbineOverheat.className = "error"
                     turbineCritical.className = "error"
                     turbineNotFunctional.className = "noError"
-                } else if (data.turbineTemperature >= 400) {
+                } else if (data.turbineTemperature >= (400 + data.maxSafeTurbIncrease)) {
                     turbineOverheat.className = "error"
                     turbineCritical.className = "noError"
                     turbineNotFunctional.className = "noError"
@@ -1480,7 +1640,7 @@
                 }
 
                 // Meltdown = gameover
-                if (data.temperature >= 2000 || data.pressure >= 250) {
+                if (data.temperature >= (2000 + data.maxSafeTempIncrease) || data.pressure >= (250 + data.maxSafePresIncrease)) {
                     // meltdown
                     meltdownTriggered()
                 }
@@ -1607,6 +1767,10 @@
 
                 if (data.maxSafePresIncrease == null) {
                     data.maxSafePresIncrease = 0
+                }
+
+                if (data.maxSafeTurbIncrease == null) {
+                    data.maxSafeTurbIncrease = 0
                 }
 
                 if (data.tutorialFinished == null) {
@@ -1796,6 +1960,56 @@
                         console.error("Failed to load the moment of the last countdown. Offline progress is not loaded.")
                         startupCountdownID = setInterval(startupCountdown, 1000)
                         console.log("Restarting timer continued.")
+                    }
+                }
+
+                // Disable max safe upgrade buttons when maxed
+                if (data.maxSafeTempIncrease == maxSafeTempIncreases.at(-1)[0]) {
+                    upgradeMaxSafeTempB.setAttribute("disabled", "disabled")
+                }
+
+                for (let i = 0; i < maxSafeTempIncreases.length - 1; i++) {
+                    if (maxSafeTempIncreases[i][0] == data.maxSafeTempIncrease) {
+                        if (data.tempUnit == "fahrenheit") {
+                            upgradeMaxSafeTempB.value = `Upgrade max safe temperature increase to ${(maxSafeTempIncreases[i + 1][0] * 9 / 5)}°F for ${maxSafeTempIncreases[i + 1][1]} coins`
+                            maxTempGauge.textContent = `${Math.round((maxSafeTempIncreases[i][0] + 2000) * 9 / 5 + 32)}°F`
+                        } else if (data.temUnit == "kelvin") {
+                            upgradeMaxSafeTempB.value = `Upgrade max safe temperature increase to ${Math.round(maxSafeTempIncreases[i + 1][0])}K for ${maxSafeTempIncreases[i + 1][1]} coins`
+                            maxTempGauge.textContent = `${Math.round((maxSafeTempIncreases[i][0] + 2273.15))}K`
+                        } else {
+                            upgradeMaxSafeTempB.value = `Upgrade max safe temperature increase to ${Math.round(maxSafeTempIncreases[i + 1][0])}°C for ${maxSafeTempIncreases[i + 1][1]} coins`
+                            maxTempGauge.textContent = `${maxSafeTempIncreases[i][0] + 2000}°C`
+                        }
+                    }
+                }
+
+                if (data.maxSafePresIncrease == maxSafePresIncreases.at(-1)[0]) {
+                    upgradeMaxSafePresB.setAttribute("disabled", "disabled")
+                }
+
+                for (let i = 0; i < maxSafePresIncreases.length - 1; i++) {
+                    if (maxSafePresIncreases[i][0] == data.maxSafePresIncrease) {
+                        upgradeMaxSafePresB.value = `Upgrade max safe pressure increase to ${maxSafePresIncreases[i + 1][0]} bar for ${maxSafePresIncreases[i + 1][1]} coins`
+                        maxPresGauge.textContent = `${maxSafePresIncreases[i][0] + 250} bar`
+                    }
+                }
+
+                if (data.maxSafeTurbIncrease == maxSafeTurbIncreases.at(-1)[0]) {
+                    upgradeMaxSafeTurbB.setAttribute("disabled", "disabled")
+                }
+
+                for (let i = 0; i < maxSafeTurbIncreases.length - 1; i++) {
+                    if (maxSafeTurbIncreases[i][0] == data.maxSafeTurbIncrease) {
+                        if (data.tempUnit == "fahrenheit") {
+                            upgradeMaxSafeTurbB.value = `Upgrade max safe turbine temperature increase to ${(maxSafeTurbIncreases[i + 1][0] * 9 / 5)}°F for ${maxSafeTurbIncreases[i + 1][1]} coins`
+                            maxTurbGauge.textContent = `${Math.round((maxSafeTurbIncreases[i][0] + 500) * 9 / 5 + 32)}°F`
+                        } else if (data.temUnit == "kelvin") {
+                            upgradeMaxSafeTurbB.value = `Upgrade max safe turbine temperature increase to ${Math.round(maxSafeTurbIncreases[i + 1][0])}K for ${maxSafeTurbIncreases[i + 1][1]} coins`
+                            maxTurbGauge.textContent = `${Math.round((maxSafeTurbIncreases[i][0] + 773.15))}K`
+                        } else {
+                            upgradeMaxSafeTurbB.value = `Upgrade max safe turbine temperature increase to ${Math.round(maxSafeTurbIncreases[i + 1][0])}°C for ${maxSafeTurbIncreases[i + 1][1]} coins`
+                            maxTurbGauge.textContent = `${maxSafeTurbIncreases[i][0] + 500}°C`
+                        }
                     }
                 }
 
@@ -2029,7 +2243,6 @@
                 turbinesInput.value = 0
                 // temperatureShowO.textContent = "20"
                 // temperatureShow.textContent = "20"
-                data.temperature = 20
                 pressureShowO.textContent = 0
                 pressureShow.textContent = 0
                 turbineTemperatureShow.textContent = 0
@@ -2059,6 +2272,9 @@
                 data.EPRS2Bought = false
                 data.EPRS3Bought = false
                 data.SCRAMBought = false
+                data.maxSafeTempIncrease = 0
+                data.maxSafePresIncrease = 0
+                data.maxSafeTurbIncrease = 0
                 data.alarmStarted = false
 
                 turbinesInput.setAttribute("disabled", "disabled");
