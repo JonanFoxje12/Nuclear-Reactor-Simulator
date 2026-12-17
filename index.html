@@ -466,9 +466,9 @@
             <input type="button" value="Buy Emergency Cooling System (level 1) for 200 coins" id="buyECSB" onclick="buyECS()"><br>
             <input type="button" value="Buy Emergency Pressure Relieve System (level 1) for 200 coins" id="buyEPRSB" onclick="buyEPRS()"><br>
             <input type="button" value="Buy SCRAM for 1000 coins" id="buySCRAMB" onclick="buySCRAM()"><br>
-            <input type="button" value="Upgrade max safe temperature" id="upgradeMaxSafeTempB" onclick="upgradeMaxSafeTemp()"><br>
-            <input type="button" value="Upgrade max safe pressure" id="upgradeMaxSafePresB" onclick="upgradeMaxSafePres()"><br>
-            <input type="button" value="Upgrade max safe turbine temperature" id="upgradeMaxSafeTurbB" onclick="upgradeMaxSafeTurb()"><br>
+            <input type="button" value="Max safe temperature maxed" id="upgradeMaxSafeTempB" onclick="upgradeMaxSafeTemp()"><br>
+            <input type="button" value="Max safe pressure maxed" id="upgradeMaxSafePresB" onclick="upgradeMaxSafePres()"><br>
+            <input type="button" value="Max safe turbine temperature maxed" id="upgradeMaxSafeTurbB" onclick="upgradeMaxSafeTurb()"><br>
         </fieldset>
 
         <fieldset>
@@ -1285,6 +1285,7 @@
                 }
 
                 if (data.maxSafeTempIncrease == maxSafeTempIncreases.at(-1)[0]) {
+                    upgradeMaxSafeTempB.value = "Max safe temperature maxed"
                     upgradeMaxSafeTempB.setAttribute("disabled", "disabled")
                 }
 
@@ -1292,17 +1293,15 @@
                     if (maxSafeTempIncreases[i][0] == data.maxSafeTempIncrease) {
                         if (data.tempUnit == "fahrenheit") {
                             upgradeMaxSafeTempB.value = `Upgrade max safe temperature increase to ${(maxSafeTempIncreases[i + 1][0] * 9 / 5)}°F for ${maxSafeTempIncreases[i + 1][1]} coins`
-                            maxTempGauge.textContent = `${Math.round((maxSafeTempIncreases[i][0] + 2000) * 9 / 5 + 32)}°F`
-                        } else if (data.temUnit == "kelvin") {
+                        } else if (data.tempUnit == "kelvin") {
                             upgradeMaxSafeTempB.value = `Upgrade max safe temperature increase to ${Math.round(maxSafeTempIncreases[i + 1][0])}K for ${maxSafeTempIncreases[i + 1][1]} coins`
-                            maxTempGauge.textContent = `${Math.round((maxSafeTempIncreases[i][0] + 2273.15))}K`
                         } else {
                             upgradeMaxSafeTempB.value = `Upgrade max safe temperature increase to ${Math.round(maxSafeTempIncreases[i + 1][0])}°C for ${maxSafeTempIncreases[i + 1][1]} coins`
-                            maxTempGauge.textContent = `${maxSafeTempIncreases[i][0] + 2000}°C`
                         }
                     }
                 }
       
+                renderMaxGauges()
                 save()
             }
 
@@ -1318,15 +1317,17 @@
                 }
 
                 if (data.maxSafePresIncrease == maxSafePresIncreases.at(-1)[0]) {
+                    upgradeMaxSafePresB.value = "Max safe pressure maxed"
                     upgradeMaxSafePresB.setAttribute("disabled", "disabled")
                 }
 
                 for (let i = 0; i < maxSafePresIncreases.length - 1; i++) {
                     if (maxSafePresIncreases[i][0] == data.maxSafePresIncrease) {
                         upgradeMaxSafePresB.value = `Upgrade max safe pressure increase to ${maxSafePresIncreases[i + 1][0]} bar for ${maxSafePresIncreases[i + 1][1]} coins`
-                        maxPresGauge.textContent = `${maxSafePresIncreases[i][0] + 250} bar`
                     }
                 }
+            
+                renderMaxGauges()
                 save()
             }
 
@@ -1342,6 +1343,7 @@
                 }
 
                 if (data.maxSafeTurbIncrease == maxSafeTurbIncreases.at(-1)[0]) {
+                    upgradeMaxSafeTurbB.value = "Max safe turbine temperature maxed"
                     upgradeMaxSafeTurbB.setAttribute("disabled", "disabled")
                 }
 
@@ -1349,21 +1351,22 @@
                     if (maxSafeTurbIncreases[i][0] == data.maxSafeTurbIncrease) {
                         if (data.tempUnit == "fahrenheit") {
                             upgradeMaxSafeTurbB.value = `Upgrade max safe turbine temperature increase to ${(maxSafeTurbIncreases[i + 1][0] * 9 / 5)}°F for ${maxSafeTurbIncreases[i + 1][1]} coins`
-                            maxTurbGauge.textContent = `${Math.round((maxSafeTurbIncreases[i][0] + 500) * 9 / 5 + 32)}°F`
-                        } else if (data.temUnit == "kelvin") {
+                        } else if (data.tempUnit == "kelvin") {
                             upgradeMaxSafeTurbB.value = `Upgrade max safe turbine temperature increase to ${Math.round(maxSafeTurbIncreases[i + 1][0])}K for ${maxSafeTurbIncreases[i + 1][1]} coins`
-                            maxTurbGauge.textContent = `${Math.round((maxSafeTurbIncreases[i][0] + 773.15))}K`
                         } else {
                             upgradeMaxSafeTurbB.value = `Upgrade max safe turbine temperature increase to ${Math.round(maxSafeTurbIncreases[i + 1][0])}°C for ${maxSafeTurbIncreases[i + 1][1]} coins`
-                            maxTurbGauge.textContent = `${maxSafeTurbIncreases[i][0] + 500}°C`
                         }
                     }
                 }
+
+                renderMaxGauges()
                 save()
             }
 
             function tempUnitChanged() {
                 data.tempUnit = tempUnitI.value
+                save()
+                renderMaxGauges()
             }
 
             function downloadSaveFile() {
@@ -1972,13 +1975,10 @@
                     if (maxSafeTempIncreases[i][0] == data.maxSafeTempIncrease) {
                         if (data.tempUnit == "fahrenheit") {
                             upgradeMaxSafeTempB.value = `Upgrade max safe temperature increase to ${(maxSafeTempIncreases[i + 1][0] * 9 / 5)}°F for ${maxSafeTempIncreases[i + 1][1]} coins`
-                            maxTempGauge.textContent = `${Math.round((maxSafeTempIncreases[i][0] + 2000) * 9 / 5 + 32)}°F`
-                        } else if (data.temUnit == "kelvin") {
+                        } else if (data.tempUnit == "kelvin") {
                             upgradeMaxSafeTempB.value = `Upgrade max safe temperature increase to ${Math.round(maxSafeTempIncreases[i + 1][0])}K for ${maxSafeTempIncreases[i + 1][1]} coins`
-                            maxTempGauge.textContent = `${Math.round((maxSafeTempIncreases[i][0] + 2273.15))}K`
                         } else {
                             upgradeMaxSafeTempB.value = `Upgrade max safe temperature increase to ${Math.round(maxSafeTempIncreases[i + 1][0])}°C for ${maxSafeTempIncreases[i + 1][1]} coins`
-                            maxTempGauge.textContent = `${maxSafeTempIncreases[i][0] + 2000}°C`
                         }
                     }
                 }
@@ -1990,7 +1990,6 @@
                 for (let i = 0; i < maxSafePresIncreases.length - 1; i++) {
                     if (maxSafePresIncreases[i][0] == data.maxSafePresIncrease) {
                         upgradeMaxSafePresB.value = `Upgrade max safe pressure increase to ${maxSafePresIncreases[i + 1][0]} bar for ${maxSafePresIncreases[i + 1][1]} coins`
-                        maxPresGauge.textContent = `${maxSafePresIncreases[i][0] + 250} bar`
                     }
                 }
 
@@ -2002,13 +2001,10 @@
                     if (maxSafeTurbIncreases[i][0] == data.maxSafeTurbIncrease) {
                         if (data.tempUnit == "fahrenheit") {
                             upgradeMaxSafeTurbB.value = `Upgrade max safe turbine temperature increase to ${(maxSafeTurbIncreases[i + 1][0] * 9 / 5)}°F for ${maxSafeTurbIncreases[i + 1][1]} coins`
-                            maxTurbGauge.textContent = `${Math.round((maxSafeTurbIncreases[i][0] + 500) * 9 / 5 + 32)}°F`
-                        } else if (data.temUnit == "kelvin") {
+                        } else if (data.tempUnit == "kelvin") {
                             upgradeMaxSafeTurbB.value = `Upgrade max safe turbine temperature increase to ${Math.round(maxSafeTurbIncreases[i + 1][0])}K for ${maxSafeTurbIncreases[i + 1][1]} coins`
-                            maxTurbGauge.textContent = `${Math.round((maxSafeTurbIncreases[i][0] + 773.15))}K`
                         } else {
                             upgradeMaxSafeTurbB.value = `Upgrade max safe turbine temperature increase to ${Math.round(maxSafeTurbIncreases[i + 1][0])}°C for ${maxSafeTurbIncreases[i + 1][1]} coins`
-                            maxTurbGauge.textContent = `${maxSafeTurbIncreases[i][0] + 500}°C`
                         }
                     }
                 }
@@ -2157,7 +2153,9 @@
                 let dataWithoutSettings = structuredClone(data);
                 delete dataWithoutSettings.settings
                 console.table(dataWithoutSettings);
+
                 render()
+                renderMaxGauges()
                 save()
                 console.log("Init ended")
             }
@@ -2205,6 +2203,21 @@
                         startupTimerShowS.textContent = data.startupTimer % 60
                     }
                 }
+            }
+
+            function renderMaxGauges() {
+                if (data.tempUnit == "fahrenheit") {
+                    maxTempGauge.textContent = `${Math.round((data.maxSafeTempIncrease + 2000) * 9 / 5 + 32)}°F`
+                    maxTurbGauge.textContent = `${Math.round((data.maxSafeTurbIncrease + 500) * 9 / 5 + 32)}°F`
+                } else if (data.tempUnit == "kelvin") {
+                    maxTempGauge.textContent = `${Math.round(data.maxSafeTempIncrease + 2273.15)}K`
+                    maxTurbGauge.textContent = `${Math.round(data.maxSafeTurbIncrease + 773.15)}K`
+                } else {
+                    maxTempGauge.textContent = `${data.maxSafeTempIncrease + 2000}°C`
+                    maxTurbGauge.textContent = `${data.maxSafeTurbIncrease + 500}°C`
+                }
+
+                maxPresGauge.textContent = `${data.maxSafePresIncrease + 250} bar`
             }
 
             function save() {
