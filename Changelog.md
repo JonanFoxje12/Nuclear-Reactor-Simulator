@@ -5,7 +5,7 @@ Changelog started at 13-5-2026
 2. Small change
 3. Update
 4. Big update
-5. Mayor Update
+5. Major Update
 
 ### Still working on
 - [x] Upgrades for backup-systems
@@ -15,6 +15,9 @@ Changelog started at 13-5-2026
 - [x] Add keyboard control
 - [x] Add infrastructure upgrades (higher secure temperatures)<br>
 If you have any ideas, post them as an issue!
+
+## Bug fixes (December 17th 2026): bug fixes
+- Some minor bug fixes about the gauges showing the max safe temperature and pressure
 
 ## Structure update (December 17th 2026): update
 - Added structure updates (higher safe temperature, pressure and turbine temperature)
