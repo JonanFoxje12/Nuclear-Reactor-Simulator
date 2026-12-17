@@ -16,6 +16,11 @@ Changelog started at 13-5-2026
 - [x] Add infrastructure upgrades (higher secure temperatures)<br>
 If you have any ideas, post them as an issue!
 
+## Structure update (December 17th 2026): update
+- Added structure updates (higher safe temperature, pressure and turbine temperature)
+- Small changes in tuto
+- Updated manual
+
 ## Save files and temp unit choise (November 23th 2026): small change
 - Added temperature unit choise menu in the settings.
 - Added save files for data transfering
