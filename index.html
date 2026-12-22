@@ -2209,7 +2209,7 @@
 
                 let presQuotient =  data.pressure / (250 + data.maxSafePresIncrease)
                 for (const i in presColors) {
-                    if (data.pressure >= i[0]) {
+                    if (data.pressure >= presColors[i][0]) {
                         pressureShowO.style.color = presColors[i][1]
                         pressureShow.style.color = presColors[i][1]
                         break
