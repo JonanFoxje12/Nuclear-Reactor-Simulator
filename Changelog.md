@@ -16,6 +16,9 @@ Changelog started at 13-5-2026
 - [x] Add structure upgrades (higher secure temperatures)<br>
 If you have any ideas, post them as an issue!
 
+## Bug fixes (December 22th 2026): bug fixes
+- Colors of the pressure and turbine temperature gauges fixed.
+
 ## Color update (December 22th 2026): small changes
 - Added colors to the pressure and temperature gauges to show danger zone
 - Changed error panel values a bit
