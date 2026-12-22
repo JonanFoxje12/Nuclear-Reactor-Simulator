@@ -2210,16 +2210,16 @@
                 let presQuotient =  data.pressure / (250 + data.maxSafePresIncrease)
                 for (const i in presColors) {
                     if (data.pressure >= i[0]) {
-                        pressureShowO.style.color = i[1]
-                        pressureShow.style.color = i[1]
+                        pressureShowO.style.color = presColors[i][1]
+                        pressureShow.style.color = presColors[i][1]
                         break
                     }
                 }
 
                 let turbQuotient = data.turbineTemperature / (500 + data.maxSafeTurbIncrease)
                 for (const i in turbColors) {
-                    if (data.turbineTemperature >= i[0]) {
-                        turbineTemperatureShow.style.color = i[1]
+                    if (data.turbineTemperature >= turbColors[i][0]) {
+                        turbineTemperatureShow.style.color = turbColors[i][1]
                         break
                     }
                 }
