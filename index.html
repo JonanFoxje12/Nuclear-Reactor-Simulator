@@ -696,6 +696,30 @@
                 [100, 5000]
             ]
 
+            // [max_safe / current, hexadecimal]
+            const tempColors = [
+                [1750, "#d6025a"],
+                [1500, "#ff4d4d"],
+                [1300, "#eeff00"],
+                [200, "#42f54e"],
+                [0, "#000000"]
+            ]
+
+            const presColors = [
+                [225, "#d6025a"],
+                [200, "#ff4d4d"],
+                [175, "#eeff00"],
+                [25, "#42f54e"],
+                [0, "#000000"]
+            ]
+
+            const turbColors = [
+                [450, "#ff4d4d"],
+                [400, "#eeff00"],
+                [50, "#42f54e"],
+                [0, "#000000"]
+            ]
+
             let mainloopID
             let autoSaveID
             let ECSCooldownID
@@ -1571,15 +1595,15 @@
                 let meltdownTemperature
                 let meltdownPressure
 
-                if (data.temperature >= (1500 + data.maxSafeTempIncrease)) {
+                if (data.temperature >= (1750 + data.maxSafeTempIncrease)) {
                     overheat.className = "error"
                     criticalOverheat.className = "error"
                     meltdownTemperature = true
-                } else if (data.temperature >= (1300 + data.maxSafeTempIncrease)) {
+                } else if (data.temperature >= (1500 + data.maxSafeTempIncrease)) {
                     overheat.className = "error"
                     criticalOverheat.className = "error"
                     meltdownTemperature = false
-                } else if (data.temperature >= (1000 + data.maxSafeTempIncrease)) {
+                } else if (data.temperature >= (1300 + data.maxSafeTempIncrease)) {
                     overheat.className = "error"
                     criticalOverPressure.className = "noError"
                     meltdownTemperature = false
@@ -2173,6 +2197,31 @@
                     temperatureShowO.textContent = (Math.round(data.temperature * 10) / 10) + "°C";
                     temperatureShow.textContent = (Math.round(data.temperature * 10) / 10) + "°C";
                     turbineTemperatureShow.textContent = Math.round(data.turbineTemperature) + "°C";
+                }
+
+                for (const i in tempColors) {
+                    if (data.temperature >= tempColors[i][0]) {
+                        temperatureShowO.style.color = tempColors[i][1]
+                        temperatureShow.style.color = tempColors[i][1]
+                        break
+                    }
+                }
+
+                let presQuotient =  data.pressure / (250 + data.maxSafePresIncrease)
+                for (const i in presColors) {
+                    if (data.pressure >= i[0]) {
+                        pressureShowO.style.color = i[1]
+                        pressureShow.style.color = i[1]
+                        break
+                    }
+                }
+
+                let turbQuotient = data.turbineTemperature / (500 + data.maxSafeTurbIncrease)
+                for (const i in turbColors) {
+                    if (data.turbineTemperature >= i[0]) {
+                        turbineTemperatureShow.style.color = i[1]
+                        break
+                    }
                 }
 
                 pressureShowO.textContent = Math.round(data.pressure * 10) / 10;
