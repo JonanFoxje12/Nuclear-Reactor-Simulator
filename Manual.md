@@ -26,19 +26,19 @@ You can set keybinds in the settings for the controls. to do this, click the set
 ## Error panel
 The error panel is a usefull item in the simulator that shows you when things are getting dangerous. The meaning of each error can be seen in the list undernead. Note that the following numbers are the default numbers, they can be upgraded in the shop.
 ### OVERHEAT
-Reason: temperature is higher than 1000°C<br>
+Reason: temperature is higher than 1300°C<br>
 What you should do: lower the temperature<br>
 How to: lower rods, increase turbine power and if possible, activate emergency cooling system.
 ### CRITICAL OVERHEAT
-Reason: temperature is higher than 1300°C<br>
+Reason: temperature is higher than 1500°C<br>
 What you should do: really lower the temperature now<br>
 How to: lower rods, increase turbine power and if possible, activate emergency cooling system.
 ### OVERPRESSURE
-Reason: pressure is higher than 150 bar<br>
+Reason: pressure is higher than 175 bar<br>
 What you should do: lower the pressure<br>
 How to: lower rods, increase turbine power and if possible, activate emergency pressure relieve system.
 ### CRITICAL OVERPRESSURE
-Reason: pressure is higher than 175 bar<br>
+Reason: pressure is higher than 200 bar<br>
 What you should do: lower the pressure<br>
 How to: lower rods, increase turbine power and if possible, activate emergency pressure relieve system.
 ### TURBINE OVERHEAT
@@ -46,13 +46,13 @@ Reason: turbine temperature is higher than 400°C<br>
 What you should do: lower the turbine power
 ### TURBINE CRITICAL
 Reason: turbine temperature is higher than 450°C<br>
-What you should do: lower the turbine power greatly
+What you should do: lower the turbine power greatly.
 ### TURBINE NOT FUNCTIONAL
 Reason: turbine temperature higher than 500°C<br>
 What you should do: shutdown the turbine<br>
 How to: drag the turbine power to 0.
 ### !!!MELTDOWN IMMINENT!!!
-Reason: this is the biggest error possible. This means that either the temperature raised beyond 1500°C or that the pressure climbed to above 200 bar. If you don't change, the reactor will meltdown and you will be gameover.<br>
+Reason: this is the biggest error possible. This means that either the temperature raised beyond 1750°C or that the pressure climbed to above 225 bar. If you don't change, the reactor will meltdown and you will be gameover.<br>
 Special: error has larger font than others when active and it triggers a nuclear alarm siren.<br>
 What you should do: Immediatly shutdown the reactor<br>
 How to: rods to 0%, turbines to 100% and activate the emergency systems.
