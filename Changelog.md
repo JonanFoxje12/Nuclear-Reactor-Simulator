@@ -19,6 +19,7 @@ If you have any ideas, post them as an issue!
 ## Color update (December 22th 2026): small changes
 - Added colors to the pressure and temperature gauges to show danger zone
 - Changed error panel values a bit
+- Updated manual
 
 ## Bug fixes (December 17th 2026): bug fixes
 - Some minor bug fixes about the gauges showing the max safe temperature and pressure
